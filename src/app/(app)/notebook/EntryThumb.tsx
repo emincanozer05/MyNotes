@@ -6,7 +6,7 @@ import { imageFileToDataUrl } from "@/lib/imageDataUrl";
 import { setNotebookEntryCover } from "./actions";
 
 /** Keeps the stored thumbnail small: it is listed inline on every row. */
-const THUMB_OPTS = { maxDim: 240, quality: 0.8, keepBelowBytes: 60_000 };
+const THUMB_OPTS = { maxDim: 480, quality: 0.82, keepBelowBytes: 120_000 };
 const MAX_DATA_URL = 400_000;
 
 /**
@@ -118,7 +118,7 @@ export function EntryThumb({
             fileRef.current?.click();
           }
         }}
-        className={`flex h-11 w-11 items-center justify-center overflow-hidden rounded-md border text-[var(--muted)] outline-none transition-colors focus-visible:border-[var(--brand-1)] focus:border-[var(--brand-1)] ${
+        className={`flex h-16 w-24 items-center sm:h-20 sm:w-32 justify-center overflow-hidden rounded-md border text-[var(--muted)] outline-none transition-colors focus-visible:border-[var(--brand-1)] focus:border-[var(--brand-1)] ${
           cover
             ? "border-[var(--border)]"
             : "border-dashed border-[var(--border-strong)] hover:text-[var(--foreground)]"
@@ -128,7 +128,7 @@ export function EntryThumb({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={cover} alt="" className="h-full w-full object-cover" />
         ) : (
-          <Icon name={hovered ? "image" : fallbackIcon} className="h-4 w-4" />
+          <Icon name={hovered ? "image" : fallbackIcon} className="h-5 w-5" />
         )}
       </button>
       {cover && (
