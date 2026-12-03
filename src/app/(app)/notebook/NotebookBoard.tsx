@@ -10,12 +10,15 @@ import { LinkPendingOverlay } from "@/components/LinkPending";
 import { searchKey, type NotebookCategory } from "@/lib/notebook";
 import { createNotebookEntry, deleteNotebookEntry } from "./actions";
 import { CategoryDialog } from "./CategoryDialog";
+import { EntryThumb } from "./EntryThumb";
 
 export interface NotebookEntryCard {
   id: string;
   title: string;
   category: string;
   createdAt: string;
+  /** List thumbnail (data URL), set by paste or right-click upload. */
+  cover: string | null;
   noteTitles: string[];
   /** Plain text of every titled note (preview + search). */
   text: string;
@@ -219,15 +222,19 @@ export function NotebookBoard({
             const preview = excerpt(e.text, q);
             return (
               <li key={e.id} className="item-row group relative flex items-center">
+                <div className="py-2 pl-3">
+                  <EntryThumb
+                    entryId={e.id}
+                    cover={e.cover}
+                    fallbackIcon={cat?.icon ?? "file-text"}
+                    title={e.title}
+                  />
+                </div>
                 <Link
                   href={`/notebook/${e.id}`}
-                  className="relative flex min-w-0 flex-1 items-center gap-3 px-4 py-2.5"
+                  className="relative flex min-w-0 flex-1 items-center gap-3 self-stretch py-2.5 pl-3 pr-4"
                 >
                   <LinkPendingOverlay />
-                  <Icon
-                    name={cat?.icon ?? "file-text"}
-                    className="h-4 w-4 shrink-0 text-[var(--muted)]"
-                  />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold">
                       {e.title}

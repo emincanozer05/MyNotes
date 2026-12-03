@@ -333,3 +333,41 @@ export async function setNotebookEntryPdf(id: string, pdf: ArticlePdf | null) {
   revalidatePath(`/notebook/${id}`);
   return { error: error?.message ?? null };
 }
+
+/**
+ * Sets (or with `null`, removes) a page's list thumbnail. The image is
+ * downscaled in the browser and stored inline as a data URL in
+ * `metadata.cover`, like book/course covers.
+ */
+export async function setNotebookEntryCover(id: string, cover: string | null) {
+  const { supabase, user } = await requireUser();
+  if (!user) return { error: "Oturum bulunamadı." };
+
+  if (
+    cover !== null &&
+    (typeof cover !== "string" ||
+      !/^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,/.test(cover) ||
+      cover.length > 400_000)
+  ) {
+    return { error: "Geçersiz görsel." };
+  }
+
+  const { data: existing } = await supabase
+    .from("sources")
+    .select("metadata")
+    .eq("id", id)
+    .eq("kind", "other")
+    .contains("metadata", { category: NOTEBOOK_MARKER })
+    .maybeSingle();
+  if (!existing) return { error: "Not bulunamadı." };
+
+  const metadata: Record<string, unknown> = {
+    ...((existing.metadata as Record<string, unknown> | null) ?? {}),
+  };
+  if (cover) metadata.cover = cover;
+  else delete metadata.cover;
+
+  const { error } = await supabase.from("sources").update({ metadata }).eq("id", id);
+  revalidatePath("/notebook");
+  return { error: error?.message ?? null };
+}
