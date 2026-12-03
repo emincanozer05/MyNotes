@@ -8,6 +8,7 @@ interface EntryRow {
   title: string;
   created_at: string;
   nb_category: string | null;
+  cover: string | null;
   notes: { title?: string; html?: string }[] | null;
 }
 
@@ -26,7 +27,7 @@ export default async function NotebookPage({
     supabase
       .from("sources")
       .select(
-        "id, title, created_at, nb_category:metadata->>nb_category, notes:metadata->notes",
+        "id, title, created_at, nb_category:metadata->>nb_category, cover:metadata->>cover, notes:metadata->notes",
       )
       .eq("kind", "other")
       .contains("metadata", { category: NOTEBOOK_MARKER })
@@ -45,6 +46,7 @@ export default async function NotebookPage({
       title: e.title,
       category: e.nb_category ?? categories[0]?.slug ?? "",
       createdAt: e.created_at,
+      cover: e.cover?.startsWith("data:image/") ? e.cover : null,
       noteTitles: notes.map((n) => n.title ?? "").filter(Boolean),
       text,
     };

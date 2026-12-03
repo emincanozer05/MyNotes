@@ -159,6 +159,10 @@ Canlı veritabanında 0011, 0012 ve 0013 uygulanmıştır.
    ("Kaynağa git" → `pdfDeepLink(…, "/notebook")`). PDF eylemleri `PDF_SOURCE_KINDS`
    (`article` + `other`) ile her iki kaynak türünde çalışır; PDF değişince eski vurgular silinir.
    Mantık `src/lib/notebook.ts`, eylemler `notebook/actions.ts`.
+   Liste satırlarında solda küçük görsel kutusu (`EntryThumb`): kopyalanan görsel kutunun
+   üzerine gelinip (veya seçilip) Ctrl+V ile yapıştırılır, sağ tık (dokunmatikte dokunma)
+   dosyadan yükler, × / Delete kaldırır. Tarayıcıda küçültülüp data URL olarak
+   `sources.metadata.cover`'da tutulur (`setNotebookEntryCover`).
    Tasarım sadeleştirildi: gradyan renkler kaldırıldı (düz `btn-gradient`, düz kategori
    sekmeleri ve kapak renkleri).
 
