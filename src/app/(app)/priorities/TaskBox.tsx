@@ -200,7 +200,7 @@ export function TaskBox({
               placeholder="Halletmen gereken bir iş yaz…"
               maxLength={300}
               aria-label="Yeni görev"
-              className="min-w-0 flex-1 bg-transparent py-1.5 text-[13px] outline-none placeholder:text-[var(--muted)]"
+              className="no-focus-ring min-w-0 flex-1 bg-transparent py-1.5 text-[13px] outline-none placeholder:text-[var(--muted)]"
             />
           </form>
 
@@ -355,7 +355,7 @@ function TaskRow({
           onKeyDown={onEditKey}
           maxLength={300}
           aria-label="Görevi düzenle"
-          className="min-w-0 flex-1 border-b border-[var(--border-strong)] bg-transparent text-[13px] leading-snug outline-none"
+          className="no-focus-ring min-w-0 flex-1 border-b border-[var(--border-strong)] bg-transparent text-[13px] leading-snug outline-none focus:border-[var(--muted)]"
         />
       ) : (
         <button
