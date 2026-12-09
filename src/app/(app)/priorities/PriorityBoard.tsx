@@ -1036,8 +1036,11 @@ function Card({
               </span>
             )}
             {item.notes.trim() && (
-              <span title="Not var" className="inline-flex">
-                <Icon name="file-text" className="h-3 w-3" />
+              <span title={item.notes.trim()} className="flex w-full min-w-0 items-start gap-1">
+                <Icon name="file-text" className="mt-px h-3 w-3 shrink-0" />
+                <span className="line-clamp-2 min-w-0 whitespace-pre-line break-words">
+                  {item.notes.trim()}
+                </span>
               </span>
             )}
           </span>
