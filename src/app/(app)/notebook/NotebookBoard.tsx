@@ -7,10 +7,16 @@ import { PageHeader } from "@/components/PageHeader";
 import { Icon } from "@/components/Icon";
 import { ConfirmSubmit } from "@/components/ConfirmSubmit";
 import { LinkPendingOverlay } from "@/components/LinkPending";
-import { searchKey, type NotebookCategory } from "@/lib/notebook";
-import { createNotebookEntry, deleteNotebookEntry } from "./actions";
+import {
+  NOTEBOOK_STATUSES,
+  searchKey,
+  type NotebookCategory,
+  type NotebookStatus,
+} from "@/lib/notebook";
+import { createNotebookEntry, deleteNotebookEntry, setNotebookEntryStatus } from "./actions";
 import { CategoryDialog } from "./CategoryDialog";
 import { EntryThumb } from "./EntryThumb";
+import { StatusPicker } from "./StatusPicker";
 
 export interface NotebookEntryCard {
   id: string;
@@ -19,6 +25,8 @@ export interface NotebookEntryCard {
   createdAt: string;
   /** List thumbnail (data URL), set by paste or right-click upload. */
   cover: string | null;
+  authors: string[];
+  status: NotebookStatus;
   noteTitles: string[];
   /** Plain text of every titled note (preview + search). */
   text: string;
@@ -58,6 +66,10 @@ export function NotebookBoard({
   const [dialog, setDialog] = useState<"add" | "edit" | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<NotebookStatus | "all">("all");
+  // Optimistic status changes, keyed by entry id (server value otherwise).
+  const [statusOverride, setStatusOverride] = useState<Map<string, NotebookStatus>>(new Map());
+  const [statusError, setStatusError] = useState<string | null>(null);
   const [creating, startCreate] = useTransition();
   const [createError, setCreateError] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -83,11 +95,36 @@ export function NotebookBoard({
 
   const q = query.trim();
   const searching = q.length > 0;
-  const shown = searching
+  const statusOf = (e: NotebookEntryCard) => statusOverride.get(e.id) ?? e.status;
+  const inScope = searching
     ? entries.filter((e) =>
-        searchKey(`${e.title} ${e.noteTitles.join(" ")} ${e.text}`).includes(searchKey(q)),
+        searchKey(`${e.title} ${e.authors.join(" ")} ${e.noteTitles.join(" ")} ${e.text}`).includes(
+          searchKey(q),
+        ),
       )
     : entries.filter((e) => entryCategory(e) === active?.slug);
+  const statusCounts = new Map<NotebookStatus, number>(
+    NOTEBOOK_STATUSES.map((st) => [st.key, inScope.filter((e) => statusOf(e) === st.key).length]),
+  );
+  const shown =
+    statusFilter === "all" ? inScope : inScope.filter((e) => statusOf(e) === statusFilter);
+
+  function changeStatus(e: NotebookEntryCard, next: NotebookStatus) {
+    const prev = statusOf(e);
+    if (prev === next) return;
+    setStatusError(null);
+    setStatusOverride((m) => new Map(m).set(e.id, next));
+    setNotebookEntryStatus(e.id, next)
+      .then((res) => {
+        if (res.error) throw new Error(res.error);
+      })
+      .catch((err: unknown) => {
+        setStatusOverride((m) => new Map(m).set(e.id, prev));
+        setStatusError(
+          `Durum kaydedilemedi: ${err instanceof Error ? err.message : "bağlantı hatası"}`,
+        );
+      });
+  }
 
   function switchCategory(slug: string) {
     setCategory(slug);
@@ -209,54 +246,98 @@ export function NotebookBoard({
         )}
       </div>
 
-      {searching && (
-        <p className="text-xs text-[var(--muted)]">
-          “{q}” için {shown.length} sonuç
-        </p>
+      {/* Durum filtresi */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div
+          role="group"
+          aria-label="Duruma göre filtrele"
+          className="flex flex-wrap items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1"
+        >
+          <FilterChip
+            label="Tümü"
+            count={inScope.length}
+            active={statusFilter === "all"}
+            onClick={() => setStatusFilter("all")}
+          />
+          {NOTEBOOK_STATUSES.map((st) => (
+            <FilterChip
+              key={st.key}
+              label={st.label}
+              color={st.color}
+              count={statusCounts.get(st.key) ?? 0}
+              active={statusFilter === st.key}
+              onClick={() => setStatusFilter(st.key)}
+            />
+          ))}
+        </div>
+        {searching && (
+          <p className="text-xs text-[var(--muted)]">
+            “{q}” için {shown.length} sonuç
+          </p>
+        )}
+      </div>
+
+      {statusError && (
+        <p className="text-sm text-rose-600 dark:text-rose-400">{statusError}</p>
       )}
 
       {shown.length > 0 ? (
-        <ul className="item-table">
+        <ul className="grid gap-3 md:grid-cols-2">
           {shown.map((e) => {
             const cat = categoryBySlug(entryCategory(e));
-            const preview = excerpt(e.text, q);
+            const preview = excerpt(e.text, q, 140);
+            const status = statusOf(e);
+            const statusColor =
+              NOTEBOOK_STATUSES.find((st) => st.key === status)?.color ?? "var(--border)";
             return (
-              <li key={e.id} className="item-row group relative flex items-center">
-                <div className="py-2 pl-3">
-                  <EntryThumb
-                    entryId={e.id}
-                    cover={e.cover}
-                    fallbackIcon={cat?.icon ?? "file-text"}
-                    title={e.title}
-                  />
-                </div>
-                <Link
-                  href={`/notebook/${e.id}`}
-                  className="relative flex min-w-0 flex-1 items-center gap-3 self-stretch py-2.5 pl-3 pr-4"
-                >
-                  <LinkPendingOverlay />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold">
+              <li
+                key={e.id}
+                className="group relative flex gap-3 rounded-lg border border-l-[3px] border-[var(--border)] bg-[var(--surface)] p-3 transition-colors hover:border-[var(--border-strong)]"
+                style={{ borderLeftColor: statusColor }}
+              >
+                <EntryThumb
+                  entryId={e.id}
+                  cover={e.cover}
+                  fallbackIcon={cat?.icon ?? "file-text"}
+                  title={e.title}
+                />
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <Link
+                    href={`/notebook/${e.id}`}
+                    className="relative -m-1 block rounded-md p-1 pr-7"
+                  >
+                    <LinkPendingOverlay className="rounded-md" />
+                    <span className="line-clamp-2 text-sm font-semibold leading-snug">
                       {e.title}
                     </span>
-                    <span className="block truncate text-xs text-[var(--muted)]">
-                      {searching && cat ? `${cat.label} · ` : ""}
-                      {preview || "Boş sayfa"}
+                    <span
+                      className={`mt-0.5 flex items-center gap-1 truncate text-xs ${
+                        e.authors.length ? "text-[var(--foreground)]" : "text-[var(--muted)]"
+                      }`}
+                    >
+                      <Icon name="pencil" className="h-3 w-3 shrink-0 text-[var(--muted)]" />
+                      <span className="truncate">
+                        {e.authors.length ? e.authors.join(", ") : "Yazar belirtilmemiş"}
+                      </span>
                     </span>
-                  </span>
-                  {e.noteTitles.length > 0 && (
-                    <span className="hidden shrink-0 text-xs text-[var(--muted)] sm:inline">
-                      {e.noteTitles.length} başlık
-                    </span>
-                  )}
-                  <time
-                    dateTime={e.createdAt}
-                    className="w-24 shrink-0 text-right text-xs tabular-nums text-[var(--muted)]"
-                  >
-                    {dateFmt.format(new Date(e.createdAt))}
-                  </time>
-                </Link>
-                <form action={deleteNotebookEntry} className="pr-2">
+                    {(preview || searching) && (
+                      <span className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--muted)]">
+                        {searching && cat ? `${cat.label} · ` : ""}
+                        {preview || "Boş sayfa"}
+                      </span>
+                    )}
+                  </Link>
+                  <div className="mt-auto flex items-center gap-3 pt-2 text-xs text-[var(--muted)]">
+                    <StatusPicker value={status} onChange={(next) => changeStatus(e, next)} />
+                    {e.noteTitles.length > 0 && (
+                      <span className="hidden sm:inline">{e.noteTitles.length} başlık</span>
+                    )}
+                    <time dateTime={e.createdAt} className="ml-auto tabular-nums">
+                      {dateFmt.format(new Date(e.createdAt))}
+                    </time>
+                  </div>
+                </div>
+                <form action={deleteNotebookEntry} className="absolute right-2 top-2">
                   <input type="hidden" name="id" value={e.id} />
                   <ConfirmSubmit
                     ariaLabel="Notu sil"
@@ -273,7 +354,9 @@ export function NotebookBoard({
         </ul>
       ) : (
         <p className="rounded-lg border border-dashed border-[var(--border-strong)] p-10 text-center text-sm text-[var(--muted)]">
-          {searching
+          {statusFilter !== "all" && inScope.length > 0
+            ? `Bu filtrede not yok (${NOTEBOOK_STATUSES.find((st) => st.key === statusFilter)?.label}).`
+            : searching
             ? "Aramanla eşleşen not bulunamadı."
             : `${active?.label ?? "Bu"} kategorisinde henüz not yok. Sağ üstteki “+ Yeni Not” ile başla.`}
         </p>
@@ -300,5 +383,37 @@ export function NotebookBoard({
         }}
       />
     </div>
+  );
+}
+
+function FilterChip({
+  label,
+  count,
+  color,
+  active,
+  onClick,
+}: {
+  label: string;
+  count: number;
+  color?: string;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[13px] font-semibold transition-colors ${
+        active
+          ? "bg-[var(--surface-3)] text-[var(--foreground)]"
+          : "text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
+      }`}
+      style={active && color ? { background: `${color}26`, color } : undefined}
+    >
+      {color && <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: color }} />}
+      {label}
+      <span className="text-[11px] font-medium tabular-nums opacity-75">{count}</span>
+    </button>
   );
 }

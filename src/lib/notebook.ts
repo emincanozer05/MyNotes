@@ -112,3 +112,17 @@ export function searchKey(s: string): string {
     .replace(/[̀-ͯ]/g, "")
     .replace(/ı/g, "i");
 }
+
+/** Reading status of a notebook page (metadata.nb_status). */
+export type NotebookStatus = "not_started" | "reading" | "done";
+
+export const NOTEBOOK_STATUSES: { key: NotebookStatus; label: string; color: string }[] = [
+  { key: "not_started", label: "Başlanmadı", color: "#8b8d98" },
+  { key: "reading", label: "Okunuyor", color: "#f08c2e" },
+  { key: "done", label: "Tamamlandı", color: "#10b981" },
+];
+
+/** Stored value -> status; anything unknown (incl. missing) = not started. */
+export function parseNotebookStatus(value: unknown): NotebookStatus {
+  return value === "reading" || value === "done" ? value : "not_started";
+}
