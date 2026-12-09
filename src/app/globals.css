@@ -278,7 +278,7 @@ select {
   padding: 0.4rem 0.75rem;
   border-bottom: 2px solid transparent;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--muted);
   transition:
     color 0.15s ease,
@@ -291,7 +291,6 @@ select {
 .cat-tab[aria-current="page"] {
   color: var(--accent-text);
   border-bottom-color: var(--brand-1);
-  font-weight: 600;
 }
 
 /* Zotero-like item table: one bordered box, hairline rows, header strip. */

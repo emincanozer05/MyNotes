@@ -75,7 +75,7 @@ export function Sidebar({ userEmail }: { userEmail: string }) {
               alt=""
               className="h-auto w-7 invert dark:invert-0"
             />
-            <span className="text-sm font-semibold leading-tight">
+            <span className="text-sm font-bold leading-tight">
               Memory Palace
             </span>
           </Link>
@@ -88,7 +88,7 @@ export function Sidebar({ userEmail }: { userEmail: string }) {
             <CloseIcon />
           </button>
         </div>
-        <p className="px-4 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+        <p className="px-4 pb-1 pt-1 text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">
           Kitaplığım
         </p>
         <nav className="flex-1 space-y-px overflow-y-auto px-2">
@@ -110,7 +110,7 @@ export function Sidebar({ userEmail }: { userEmail: string }) {
                 // app layout, so this prefetch happens once per link, not per nav.
                 prefetch
                 aria-current={active ? "page" : undefined}
-                className={`group flex items-center gap-2 rounded-md px-2 py-1.5 text-[13px] font-medium transition-colors ${
+                className={`group flex items-center gap-2 rounded-md px-2 py-1.5 text-[13px] font-bold transition-colors ${
                   active
                     ? "bg-[var(--accent-soft)] text-[var(--accent-text)]"
                     : "text-[var(--foreground)] hover:bg-[var(--surface-3)]"
