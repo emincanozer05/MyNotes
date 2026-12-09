@@ -330,6 +330,7 @@ export function PriorityBoard({
   // ------------------------------------------------------------ drag & drop
   const drag = useRef<{ kind: "item" | "category"; id: string } | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
+  const [dragKind, setDragKind] = useState<"item" | "category" | null>(null);
   const [dropTarget, setDropTarget] = useState<DropTarget>(null);
   const [catDrop, setCatDrop] = useState<{ id: string; mode: "into" | "before" | "after" } | null>(
     null,
@@ -340,12 +341,16 @@ export function PriorityBoard({
     e.dataTransfer.effectAllowed = "move";
     e.dataTransfer.setData("text/plain", id);
     // Defer so the browser snapshots the card before it fades.
-    requestAnimationFrame(() => setDragging(id));
+    requestAnimationFrame(() => {
+      setDragging(id);
+      setDragKind(kind);
+    });
   }
 
   function endDrag() {
     drag.current = null;
     setDragging(null);
+    setDragKind(null);
     setDropTarget(null);
     setCatDrop(null);
   }
@@ -408,7 +413,7 @@ export function PriorityBoard({
   );
 
   return (
-    <div className="mx-auto max-w-[1500px] space-y-5">
+    <div className="mx-auto max-w-[1600px] space-y-5">
       <PageHeader
         title="Hedefler ve Öncelikler"
         description="Görev ve hedeflerini kategorilere ayır, her kategoride önem sırasına koy."
@@ -460,8 +465,8 @@ export function PriorityBoard({
           {taskBox}
         </div>
       ) : (
-        <div className="grid items-start gap-5 lg:grid-cols-[16rem_minmax(0,1fr)]">
-          <div className="space-y-4 lg:sticky lg:top-20">
+        <div className="grid items-start gap-5 lg:grid-cols-[17rem_minmax(0,1fr)]">
+          <div className="grid items-start gap-4 md:grid-cols-2 lg:sticky lg:top-20 lg:grid-cols-1">
             {/* ------------------------------------------------ category rail */}
             <aside className="overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)]">
               <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface-2)] px-3 py-2">
@@ -476,7 +481,7 @@ export function PriorityBoard({
                     type="button"
                     onClick={() => selectScope("all")}
                     aria-pressed={scope === "all"}
-                    className={`flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left text-[13px] transition-colors ${
+                    className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-[13px] transition-colors ${
                       scope === "all"
                         ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-text)]"
                         : "hover:bg-[var(--surface-2)]"
@@ -514,7 +519,7 @@ export function PriorityBoard({
                         type="button"
                         onClick={() => selectScope(cat.id)}
                         aria-pressed={active}
-                        className={`flex w-full items-center gap-2.5 rounded-md px-2 py-2 pr-16 text-left text-[13px] transition-colors ${
+                        className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 pr-8 text-left text-[13px] transition-colors [@media(hover:none)]:pr-[5.25rem] ${
                           active
                             ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-text)]"
                             : "hover:bg-[var(--surface-2)]"
@@ -532,23 +537,27 @@ export function PriorityBoard({
                         >
                           <Icon name={cat.icon} className="h-3.5 w-3.5" />
                         </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate">{cat.name}</span>
-                          <span className="mt-1 block h-1 overflow-hidden rounded-full bg-[var(--surface-3)]">
-                            <span
-                              className="block h-full rounded-full transition-[width] duration-500"
-                              style={{
-                                width: `${total ? (s.done / total) * 100 : 0}%`,
-                                background: cat.color,
-                              }}
-                            />
-                          </span>
+                        <span
+                          className="min-w-0 flex-1 truncate"
+                          title={total ? `${cat.name} · ${s.done}/${total} tamamlandı` : cat.name}
+                        >
+                          {cat.name}
                         </span>
                       </button>
                       <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] tabular-nums text-[var(--muted)] transition-opacity group-hover:opacity-0">
                         {s.open}
                       </span>
-                      <span className="touch-show absolute right-1 top-1/2 flex -translate-y-1/2 items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+                      {/* Controls slide over the row end on hover, so names use the full width. */}
+                      <span
+                        className="touch-show absolute inset-y-0 right-0 flex items-center rounded-r-md pl-3 pr-1 opacity-0 [@media(hover:none)]:!bg-none transition-opacity focus-within:opacity-100 group-hover:opacity-100"
+                        style={{
+                          background: `linear-gradient(to right, transparent, ${
+                            active
+                              ? "color-mix(in srgb, var(--brand-1) 12%, var(--surface))"
+                              : "var(--surface-2)"
+                          } 0.75rem)`,
+                        }}
+                      >
                         <RailButton
                           label="Önceliğini artır"
                           icon="chevron-up"
@@ -651,7 +660,8 @@ export function PriorityBoard({
               </div>
             </div>
 
-            <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-4">
+            <div className="@container">
+              <div className="grid items-stretch gap-3 @2xl:grid-cols-2 @6xl:grid-cols-4">
               {PRIORITY_LEVELS.map((level) => (
                 <Lane
                   key={level.key}
@@ -664,6 +674,7 @@ export function PriorityBoard({
                   defaultCategory={current?.id ?? categories[0].id}
                   today={today}
                   dragging={dragging}
+                  itemDragging={dragKind === "item"}
                   drop={dropTarget?.level === level.key ? dropTarget.index : null}
                   onAdd={(title, catId) => addItem(title, level.key, catId)}
                   onToggle={toggleDone}
@@ -679,6 +690,7 @@ export function PriorityBoard({
                   onDrop={(e) => laneDrop(e, level.key)}
                 />
               ))}
+              </div>
             </div>
           </section>
         </div>
@@ -802,6 +814,7 @@ function Lane({
   defaultCategory,
   today,
   dragging,
+  itemDragging,
   drop,
   onAdd,
   onToggle,
@@ -821,6 +834,7 @@ function Lane({
   defaultCategory: string;
   today: string;
   dragging: string | null;
+  itemDragging: boolean;
   drop: number | null;
   onAdd: (title: string, categoryId: string) => void;
   onToggle: (item: PriorityItem) => void;
@@ -845,35 +859,35 @@ function Lane({
       onDragLeave={onDragLeave}
       onDrop={onDrop}
       aria-label={`${level.label} öncelik`}
-      className="flex min-h-48 flex-col overflow-hidden rounded-lg border-2 bg-[var(--surface-2)] transition-[background-color,box-shadow]"
+      className="flex min-w-0 flex-col rounded-lg border border-t-[3px] border-[var(--border)] bg-[var(--background)] transition-[background-color,box-shadow]"
       style={{
-        // Coloured frame all around the lane in its priority colour.
-        borderColor: level.color,
+        // Priority colour as a slim top strip; the frame itself stays neutral.
+        borderTopColor: level.color,
         ...(drop !== null
           ? {
-              background: `color-mix(in srgb, ${level.color} 7%, var(--surface-2))`,
-              boxShadow: `0 0 0 3px color-mix(in srgb, ${level.color} 25%, transparent)`,
+              background: `color-mix(in srgb, ${level.color} 6%, var(--background))`,
+              boxShadow: `0 0 0 2px color-mix(in srgb, ${level.color} 35%, transparent)`,
             }
           : null),
       }}
     >
-      <header className="flex items-start justify-between px-3 pb-2 pt-2.5">
-        <div>
-          <h3 className="flex items-center gap-1.5 text-[13px] font-semibold">
-            <span className="h-2 w-2 rounded-full" style={{ background: level.color }} />
-            {level.label}
-          </h3>
-          <p className="mt-0.5 text-[11px] text-[var(--muted)]">{level.hint}</p>
-        </div>
+      <header className="flex items-baseline gap-2 px-3 pb-2 pt-2.5">
+        <h3 className="text-[13px] font-semibold">{level.label}</h3>
+        <span className="min-w-0 flex-1 truncate text-[11px] text-[var(--muted)]">{level.hint}</span>
         <span
-          className="rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums"
-          style={{ background: `${level.color}1f`, color: level.color }}
+          className="shrink-0 rounded-full px-1.5 py-px text-[11px] font-semibold tabular-nums"
+          style={
+            openCount > 0
+              ? { background: `color-mix(in srgb, ${level.color} 16%, transparent)`, color: level.color }
+              : { background: "var(--surface-2)", color: "var(--muted)" }
+          }
+          title={`${openCount} açık görev`}
         >
           {openCount}
         </span>
       </header>
 
-      <ul className="flex flex-1 flex-col gap-1.5 px-2" role="list">
+      <ul className="flex flex-col gap-1.5 px-2" role="list">
         {items.map((item) => {
           const isDragged = item.id === dragging;
           const before = !isDragged && drop === others.indexOf(item) ? line : null;
@@ -895,11 +909,17 @@ function Lane({
           );
         })}
         {drop !== null && drop >= others.length && <li>{line}</li>}
-        {items.length === 0 && drop === null && (
-          <li className="flex flex-1 items-center justify-center rounded-md border border-dashed border-[var(--border-strong)] px-3 py-6 text-center text-[11px] text-[var(--muted)]">
-            Buraya sürükle ya da aşağıdan ekle
-          </li>
-        )}
+        {items.length === 0 &&
+          (itemDragging ? (
+            <li
+              className="flex items-center justify-center rounded-md border border-dashed px-3 py-4 text-center text-[11px] text-[var(--muted)]"
+              style={{ borderColor: `color-mix(in srgb, ${level.color} 45%, var(--border))` }}
+            >
+              Buraya bırak
+            </li>
+          ) : (
+            <li className="px-1.5 py-1 text-[12px] text-[var(--muted)]">Görev yok</li>
+          ))}
       </ul>
 
       <form
@@ -909,24 +929,23 @@ function Lane({
           onAdd(draft, target);
           setDraft("");
         }}
-        className="mt-2 flex items-center gap-1 border-t px-2 py-1.5"
-        style={{ borderTopColor: `color-mix(in srgb, ${level.color} 35%, var(--border))` }}
+        className="m-2 mt-1.5 flex items-center gap-1 rounded-md border border-transparent px-1.5 transition-colors focus-within:border-[var(--border-strong)] focus-within:bg-[var(--surface)] hover:bg-[var(--surface-2)] focus-within:hover:bg-[var(--surface)]"
       >
-        <Icon name="plus" className="ml-1 h-3.5 w-3.5 text-[var(--muted)]" />
+        <Icon name="plus" className="h-3.5 w-3.5 shrink-0 text-[var(--muted)]" />
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder="Görev ekle…"
           maxLength={300}
           aria-label={`${level.label} önceliğe görev ekle`}
-          className="min-w-0 flex-1 bg-transparent px-1 py-1 text-[13px] outline-none placeholder:text-[var(--muted)]"
+          className="min-w-0 flex-1 bg-transparent px-1 py-1.5 text-[13px] outline-none placeholder:text-[var(--muted)]"
         />
-        {showCategory && (
+        {showCategory && (draft || catId !== defaultCategory) && (
           <select
             value={target}
             onChange={(e) => setCatId(e.target.value)}
             aria-label="Kategori"
-            className="max-w-24 shrink-0 border border-[var(--border)] bg-[var(--surface)] px-1 py-0.5 text-[11px] text-[var(--muted)]"
+            className="max-w-28 shrink-0 border border-[var(--border)] bg-[var(--surface)] px-1 py-0.5 text-[11px] text-[var(--muted)]"
           >
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
@@ -977,7 +996,7 @@ function Card({
       draggable
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
-      className={`prio-card group flex cursor-grab items-start gap-2.5 rounded-md border border-[var(--border)] bg-[var(--surface)] p-2.5 shadow-[var(--shadow-1)] transition-[opacity,border-color,box-shadow] hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-2)] active:cursor-grabbing ${
+      className={`prio-card group flex cursor-grab items-start gap-2.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 shadow-[var(--shadow-1)] transition-[opacity,border-color,box-shadow] hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-2)] active:cursor-grabbing ${
         faded ? "opacity-35" : ""
       } ${done ? "opacity-70" : ""}`}
     >
@@ -987,7 +1006,7 @@ function Card({
         aria-checked={done}
         aria-label={done ? "Tamamlanmadı olarak işaretle" : "Tamamlandı olarak işaretle"}
         onClick={onToggle}
-        className={`prio-check mt-px flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors ${
+        className={`prio-check mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors ${
           done ? "prio-check-done text-white" : "hover:bg-[var(--surface-2)]"
         }`}
         style={{ borderColor: color, background: done ? color : undefined }}
