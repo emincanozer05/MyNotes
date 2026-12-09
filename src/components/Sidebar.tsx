@@ -68,12 +68,12 @@ export function Sidebar({ userEmail }: { userEmail: string }) {
             href="/"
             className="group flex items-center gap-2.5 rounded-lg transition-opacity hover:opacity-90"
           >
-            {/* Transparent logo; its dark letters get a light outline in dark theme. */}
+            {/* Transparent white "MP" mark: inverted to dark in the light theme. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/icons/icon-192.png"
+              src="/icons/logo-mark.png"
               alt=""
-              className="h-7 w-7 dark:[filter:drop-shadow(0_0_1px_#fff)_drop-shadow(0_0_1px_#fff)]"
+              className="h-auto w-7 invert dark:invert-0"
             />
             <span className="text-sm font-semibold leading-tight">
               Memory Palace
