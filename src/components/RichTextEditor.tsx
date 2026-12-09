@@ -1126,11 +1126,11 @@ export function RichTextEditor({
     if (!box) return;
     const onScrollResize = () => measure();
     window.addEventListener("resize", onScrollResize);
-    const main = document.querySelector("main");
-    main?.addEventListener("scroll", onScrollResize, { passive: true });
+    // Capture phase: catches the window and any inner scroll container.
+    window.addEventListener("scroll", onScrollResize, { passive: true, capture: true });
     return () => {
       window.removeEventListener("resize", onScrollResize);
-      main?.removeEventListener("scroll", onScrollResize);
+      window.removeEventListener("scroll", onScrollResize, { capture: true });
     };
   }, [box, measure]);
 
