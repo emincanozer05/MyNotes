@@ -16,6 +16,7 @@ const NAV_ITEMS: { href: string; label: string; icon: IconName }[] = [
   { href: "/notebook", label: "Not Defterim", icon: "notebook" },
   { href: "/network", label: "Network Haritası", icon: "network" },
   { href: "/career", label: "Kariyer Yol Haritası", icon: "tree" },
+  { href: "/priorities", label: "Hedefler ve Öncelikler", icon: "target" },
   { href: "/backup", label: "Yedekleme", icon: "archive" },
 ];
 

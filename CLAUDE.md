@@ -186,6 +186,19 @@ Canlı veritabanında 0011, 0012 ve 0013 uygulanmıştır.
    etiketler renk noktası + ad. Ortak parçalar `notes/postitUi.tsx` (`TagList`,
    `CardDeleteButton`, `ExpandedPostit`).
 
+17. ✅ **Hedefler ve Öncelikler** (`/priorities`, kenar çubuğunda Kariyer'in altında):
+   görev/hedefler kullanıcı tanımlı kategorilere ayrılır (`priority_categories`, `0017`;
+   ad, simge, renk, `sort_order` = kategorinin kendi önem sırası), her kategoride dört
+   öncelik şeridine (Kritik / Yüksek / Orta / Düşük) yerleşir (`priority_items`: başlık,
+   notlar, öncelik, `todo`/`done`, son tarih, şerit içi `sort_order`; kategori silinince
+   cascade). Sol panelde kategoriler sürükleyerek ya da oklarla sıralanır; görev kartı
+   şeritler arasında sürüklenir (sıra + öncelik), bir kategoriye bırakılınca oraya taşınır.
+   "Tümü" görünümü tüm kategorilerin şeritlerini birlikte gösterir. Mantık
+   `src/lib/priorities.ts`, arayüz `src/app/(app)/priorities/` (`PriorityBoard.tsx`, yerel
+   durum + sıralı iyimser Supabase yazımı `actions.ts`; `ItemDialog`, `CategoryDialog`).
+   Yedeklemeye dahil. Tablo yoksa sayfa açıklayıcı uyarı gösterir.
+   Açılan post-it'in arka planı `backdrop-blur-sm` ile hafif bulanıktır.
+
 Kimlik doğrulama: Site tek kullanıcılıdır; giriş/kayıt/şifre sıfırlama
 ekranları kaldırıldı. `src/proxy.ts`, geçerli oturum yoksa sunucu ortamındaki
 `OWNER_EMAIL` / `OWNER_PASSWORD` ile otomatik `signInWithPassword` yapar (RLS
