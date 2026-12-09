@@ -418,7 +418,10 @@ export function PdfViewer({
     const el = containerRef.current?.querySelector<HTMLElement>(`[data-pdf-page="${page}"]`);
     if (!el) return;
     const box = el.getBoundingClientRect();
-    el.closest("main")?.scrollBy({ top: box.top - 120 + y * box.height });
+    // The fullscreen overlay scrolls itself; otherwise the window scrolls.
+    const root = rootRef.current;
+    const scroller = root && getComputedStyle(root).position === "fixed" ? root : window;
+    scroller.scrollBy({ top: box.top - 120 + y * box.height });
   }, []);
 
   function goToHighlight(h: PdfHighlight) {
@@ -515,7 +518,13 @@ export function PdfViewer({
           : undefined
       }
     >
-      <div className="glass-card sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-2xl px-3 py-2 text-xs">
+      {/* Sticks under the app header while the pages scroll (top of the
+          fullscreen overlay in fullscreen mode). */}
+      <div
+        className={`glass-card sticky z-10 flex flex-wrap items-center gap-2 rounded-2xl px-3 py-2 text-xs ${
+          fullscreen ? "top-0" : "top-[calc(env(safe-area-inset-top)+3.5rem)]"
+        }`}
+      >
         <span className="min-w-0 flex-1 truncate font-semibold" title={title}>
           {title}
         </span>
@@ -611,7 +620,9 @@ export function PdfViewer({
         {panelOpen && (
           <aside
             data-no-explain
-            className="glass-card sticky top-16 hidden max-h-[75vh] w-72 shrink-0 overflow-y-auto rounded-2xl p-3 md:block"
+            className={`glass-card sticky hidden max-h-[75vh] w-72 shrink-0 overflow-y-auto rounded-2xl p-3 md:block ${
+              fullscreen ? "top-16" : "top-[calc(env(safe-area-inset-top)+7rem)]"
+            }`}
           >
             <h2 className="mb-2 text-sm font-bold">Vurgular</h2>
             {sorted.length === 0 && (
