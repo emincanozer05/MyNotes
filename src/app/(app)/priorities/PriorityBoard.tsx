@@ -13,6 +13,7 @@ import {
   type PriorityItem,
   type PriorityLevel,
   type PriorityLevelInfo,
+  type PriorityTask,
 } from "@/lib/priorities";
 import {
   deletePriorityCategory,
@@ -22,6 +23,7 @@ import {
 } from "./actions";
 import { CategoryDialog, type CategoryDraft } from "./CategoryDialog";
 import { ItemDialog, type ItemDraft } from "./ItemDialog";
+import { TaskBox } from "./TaskBox";
 
 type SaveState = { kind: "idle" | "saving" | "saved" } | { kind: "error"; message: string };
 type Result = { error: string | null };
@@ -40,16 +42,21 @@ const uid = () => crypto.randomUUID();
 export function PriorityBoard({
   initialCategories,
   initialItems,
+  initialTasks,
   setupError,
+  tasksSetupError,
 }: {
   initialCategories: PriorityCategory[];
   initialItems: PriorityItem[];
+  initialTasks: PriorityTask[];
   setupError: string | null;
+  tasksSetupError: string | null;
 }) {
   const [categories, setCategories] = useState(() =>
     [...initialCategories].sort((a, b) => a.sort_order - b.sort_order),
   );
   const [items, setItems] = useState(initialItems);
+  const [tasks, setTasks] = useState(initialTasks);
   const [scope, setScope] = useState<Scope>(() => initialCategories[0]?.id ?? "all");
   const [query, setQuery] = useState("");
   const [showDone, setShowDone] = useState(false);
@@ -396,6 +403,9 @@ export function PriorityBoard({
 
   // ----------------------------------------------------------------- render
   const doneShare = stats.open + stats.done > 0 ? stats.done / (stats.open + stats.done) : 0;
+  const taskBox = (
+    <TaskBox tasks={tasks} setTasks={setTasks} setupError={tasksSetupError} run={run} />
+  );
 
   return (
     <div className="mx-auto max-w-[1500px] space-y-5">
@@ -442,125 +452,133 @@ export function PriorityBoard({
       )}
 
       {categories.length === 0 ? (
-        <EmptyState
-          onStarter={addStarterCategories}
-          onCreate={() => setCatDialog({ open: true, editing: null })}
-        />
+        <div className="mx-auto max-w-xl space-y-5">
+          <EmptyState
+            onStarter={addStarterCategories}
+            onCreate={() => setCatDialog({ open: true, editing: null })}
+          />
+          {taskBox}
+        </div>
       ) : (
         <div className="grid items-start gap-5 lg:grid-cols-[16rem_minmax(0,1fr)]">
-          {/* ------------------------------------------------ category rail */}
-          <aside className="overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] lg:sticky lg:top-20">
-            <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface-2)] px-3 py-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
-                Kategoriler
-              </span>
-              <span className="text-[11px] text-[var(--muted)]">önem sırası</span>
-            </div>
-            <ul className="p-1.5" role="list">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => selectScope("all")}
-                  aria-pressed={scope === "all"}
-                  className={`flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left text-[13px] transition-colors ${
-                    scope === "all"
-                      ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-text)]"
-                      : "hover:bg-[var(--surface-2)]"
-                  }`}
-                >
-                  <span aria-hidden className="w-3 shrink-0" />
-                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--surface-2)] text-[var(--muted)]">
-                    <Icon name="layers" className="h-3.5 w-3.5" />
-                  </span>
-                  <span className="flex-1">Tümü</span>
-                  <span className="text-[11px] tabular-nums text-[var(--muted)]">{stats.totalOpen}</span>
-                </button>
-              </li>
-              {categories.map((cat, n) => {
-                const s = stats.per.get(cat.id) ?? { open: 0, done: 0 };
-                const total = s.open + s.done;
-                const active = scope === cat.id;
-                const hint = catDrop?.id === cat.id ? catDrop.mode : null;
-                return (
-                  <li
-                    key={cat.id}
-                    draggable
-                    onDragStart={(e) => startDrag(e, "category", cat.id)}
-                    onDragEnd={endDrag}
-                    onDragOver={(e) => categoryDragOver(e, cat)}
-                    onDragLeave={() => setCatDrop((c) => (c?.id === cat.id ? null : c))}
-                    onDrop={(e) => categoryDrop(e, cat)}
-                    className={`group relative rounded-md transition-opacity ${
-                      dragging === cat.id ? "opacity-40" : ""
-                    } ${hint === "into" ? "ring-2 ring-[var(--ring)]" : ""}`}
+          <div className="space-y-4 lg:sticky lg:top-20">
+            {/* ------------------------------------------------ category rail */}
+            <aside className="overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)]">
+              <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface-2)] px-3 py-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+                  Kategoriler
+                </span>
+                <span className="text-[11px] text-[var(--muted)]">önem sırası</span>
+              </div>
+              <ul className="p-1.5" role="list">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => selectScope("all")}
+                    aria-pressed={scope === "all"}
+                    className={`flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left text-[13px] transition-colors ${
+                      scope === "all"
+                        ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-text)]"
+                        : "hover:bg-[var(--surface-2)]"
+                    }`}
                   >
-                    {hint === "before" && <DropLine className="-top-px" />}
-                    {hint === "after" && <DropLine className="-bottom-px" />}
-                    <button
-                      type="button"
-                      onClick={() => selectScope(cat.id)}
-                      aria-pressed={active}
-                      className={`flex w-full items-center gap-2.5 rounded-md px-2 py-2 pr-16 text-left text-[13px] transition-colors ${
-                        active
-                          ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-text)]"
-                          : "hover:bg-[var(--surface-2)]"
-                      }`}
+                    <span aria-hidden className="w-3 shrink-0" />
+                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--surface-2)] text-[var(--muted)]">
+                      <Icon name="layers" className="h-3.5 w-3.5" />
+                    </span>
+                    <span className="flex-1">Tümü</span>
+                    <span className="text-[11px] tabular-nums text-[var(--muted)]">{stats.totalOpen}</span>
+                  </button>
+                </li>
+                {categories.map((cat, n) => {
+                  const s = stats.per.get(cat.id) ?? { open: 0, done: 0 };
+                  const total = s.open + s.done;
+                  const active = scope === cat.id;
+                  const hint = catDrop?.id === cat.id ? catDrop.mode : null;
+                  return (
+                    <li
+                      key={cat.id}
+                      draggable
+                      onDragStart={(e) => startDrag(e, "category", cat.id)}
+                      onDragEnd={endDrag}
+                      onDragOver={(e) => categoryDragOver(e, cat)}
+                      onDragLeave={() => setCatDrop((c) => (c?.id === cat.id ? null : c))}
+                      onDrop={(e) => categoryDrop(e, cat)}
+                      className={`group relative rounded-md transition-opacity ${
+                        dragging === cat.id ? "opacity-40" : ""
+                      } ${hint === "into" ? "ring-2 ring-[var(--ring)]" : ""}`}
                     >
-                      <span
-                        aria-label={`${n + 1}. öncelik`}
-                        className="w-3 shrink-0 text-center text-[11px] font-semibold tabular-nums text-[var(--muted)]"
+                      {hint === "before" && <DropLine className="-top-px" />}
+                      {hint === "after" && <DropLine className="-bottom-px" />}
+                      <button
+                        type="button"
+                        onClick={() => selectScope(cat.id)}
+                        aria-pressed={active}
+                        className={`flex w-full items-center gap-2.5 rounded-md px-2 py-2 pr-16 text-left text-[13px] transition-colors ${
+                          active
+                            ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-text)]"
+                            : "hover:bg-[var(--surface-2)]"
+                        }`}
                       >
-                        {n + 1}
-                      </span>
-                      <span
-                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md"
-                        style={{ background: `${cat.color}1f`, color: cat.color }}
-                      >
-                        <Icon name={cat.icon} className="h-3.5 w-3.5" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate">{cat.name}</span>
-                        <span className="mt-1 block h-1 overflow-hidden rounded-full bg-[var(--surface-3)]">
-                          <span
-                            className="block h-full rounded-full transition-[width] duration-500"
-                            style={{
-                              width: `${total ? (s.done / total) * 100 : 0}%`,
-                              background: cat.color,
-                            }}
-                          />
+                        <span
+                          aria-label={`${n + 1}. öncelik`}
+                          className="w-3 shrink-0 text-center text-[11px] font-semibold tabular-nums text-[var(--muted)]"
+                        >
+                          {n + 1}
                         </span>
+                        <span
+                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md"
+                          style={{ background: `${cat.color}1f`, color: cat.color }}
+                        >
+                          <Icon name={cat.icon} className="h-3.5 w-3.5" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate">{cat.name}</span>
+                          <span className="mt-1 block h-1 overflow-hidden rounded-full bg-[var(--surface-3)]">
+                            <span
+                              className="block h-full rounded-full transition-[width] duration-500"
+                              style={{
+                                width: `${total ? (s.done / total) * 100 : 0}%`,
+                                background: cat.color,
+                              }}
+                            />
+                          </span>
+                        </span>
+                      </button>
+                      <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] tabular-nums text-[var(--muted)] transition-opacity group-hover:opacity-0">
+                        {s.open}
                       </span>
-                    </button>
-                    <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] tabular-nums text-[var(--muted)] transition-opacity group-hover:opacity-0">
-                      {s.open}
-                    </span>
-                    <span className="touch-show absolute right-1 top-1/2 flex -translate-y-1/2 items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
-                      <RailButton
-                        label="Önceliğini artır"
-                        icon="chevron-up"
-                        disabled={n === 0}
-                        onClick={() => moveCategory(cat.id, n - 1)}
-                      />
-                      <RailButton
-                        label="Önceliğini azalt"
-                        icon="chevron-down"
-                        disabled={n === categories.length - 1}
-                        onClick={() => moveCategory(cat.id, n + 1)}
-                      />
-                      <RailButton
-                        label="Düzenle"
-                        icon="pencil"
-                        onClick={() => setCatDialog({ open: true, editing: cat })}
-                      />
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="border-t border-[var(--border)] px-3 py-2 text-[11px] leading-relaxed text-[var(--muted)]">
-              Sırayı sürükleyerek ya da oklarla değiştir. Bir görevi kategoriye sürüklersen oraya taşınır.
-            </p>
-          </aside>
+                      <span className="touch-show absolute right-1 top-1/2 flex -translate-y-1/2 items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+                        <RailButton
+                          label="Önceliğini artır"
+                          icon="chevron-up"
+                          disabled={n === 0}
+                          onClick={() => moveCategory(cat.id, n - 1)}
+                        />
+                        <RailButton
+                          label="Önceliğini azalt"
+                          icon="chevron-down"
+                          disabled={n === categories.length - 1}
+                          onClick={() => moveCategory(cat.id, n + 1)}
+                        />
+                        <RailButton
+                          label="Düzenle"
+                          icon="pencil"
+                          onClick={() => setCatDialog({ open: true, editing: cat })}
+                        />
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="border-t border-[var(--border)] px-3 py-2 text-[11px] leading-relaxed text-[var(--muted)]">
+                Sırayı sürükleyerek ya da oklarla değiştir. Bir görevi kategoriye sürüklersen oraya taşınır.
+              </p>
+            </aside>
+
+            {/* ---------------------------------------------- Görevler (to-dos) */}
+            {taskBox}
+          </div>
 
           {/* --------------------------------------------------- main board */}
           <section className="min-w-0 space-y-4">
