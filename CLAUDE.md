@@ -69,6 +69,9 @@ npm run lint    # eslint
    türetilir, ağda olmayan ortak tanıdık yeni kişi olarak eklenir. Literatür
    listesi `library_articles()` RPC'si (`0011`) ile görselsiz özet çeker;
    etiket filtreleri (Literatür + Post-it) dropdown; dar ekranda açılır menü.
+   Düğümün sağ üstünde kişinin ülke bayrağı (`personal.country` serbest metin →
+   `src/lib/countryFlags.ts`, Türkçe/İngilizce ad + takma ad + ISO kod; SVG'ler
+   MIT lisanslı country-flag-icons'tan `public/flags/<kod>.svg`).
 8. ✅ Aşama 8 — **Açıkla** (RemNote AI Explain benzeri): yalnızca not/özet yazma
    bölümlerinde (`RichTextEditor`, `data-explain-inline`) metin seçilince araç
    çubuğundaki "Açıkla" butonuyla çalışır; sayfanın başka yerlerinde buton çıkmaz; seçim + paragraf + en yakın

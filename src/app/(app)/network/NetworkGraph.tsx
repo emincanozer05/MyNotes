@@ -15,6 +15,7 @@ import {
   type SimulationNodeDatum,
 } from "d3-force";
 import { initials, type Contact } from "@/lib/network";
+import { flagUrl } from "@/lib/countryFlags";
 
 interface SimNode extends SimulationNodeDatum {
   id: string;
@@ -538,6 +539,11 @@ export function NetworkGraph({
               const selected = c.id === selectedId;
               const dimmed = activeSet ? !activeSet.has(c.id) : false;
               const clipId = `${uid}-clip-${c.id}`;
+              const flag = flagUrl(c.profile.personal.country);
+              // Small round flag on the top-right rim, sized with the node.
+              const fr = Math.max(6.5, r * 0.3);
+              const fx = r * 0.74;
+              const fy = -r * 0.74;
               return (
                 <g
                   key={c.id}
@@ -591,6 +597,25 @@ export function NetworkGraph({
                         {initials(c.full_name)}
                       </text>
                     </>
+                  )}
+                  {flag && (
+                    <g transform={`translate(${fx} ${fy})`} style={{ pointerEvents: "none" }}>
+                      <title>{c.profile.personal.country}</title>
+                      <clipPath id={`${clipId}-flag`}>
+                        <circle r={fr} />
+                      </clipPath>
+                      <circle r={fr + 1.5} fill="var(--surface)" />
+                      <image
+                        href={flag}
+                        x={-fr}
+                        y={-fr}
+                        width={fr * 2}
+                        height={fr * 2}
+                        clipPath={`url(#${clipId}-flag)`}
+                        preserveAspectRatio="xMidYMid slice"
+                      />
+                      <circle r={fr} fill="none" stroke="rgba(0,0,0,0.18)" strokeWidth={0.75} />
+                    </g>
                   )}
                   <text
                     y={r + 17}
