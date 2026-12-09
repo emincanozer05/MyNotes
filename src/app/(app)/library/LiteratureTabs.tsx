@@ -449,7 +449,7 @@ export function LiteratureTabs({
             key={t.id}
             onClick={() => setTab(t.id)}
             aria-current={tab === t.id ? "page" : undefined}
-            className={`-mb-px flex items-center gap-2 border-b-2 px-3.5 py-2 text-sm font-semibold transition-colors ${
+            className={`-mb-px flex items-center gap-2 border-b-2 px-3.5 py-2 text-sm font-bold transition-colors ${
               tab === t.id
                 ? "border-[var(--brand-1)] text-[var(--accent-text)]"
                 : "border-transparent text-stone-500 hover:bg-[var(--surface-2)] hover:text-stone-700 dark:hover:text-stone-300"

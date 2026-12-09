@@ -827,14 +827,18 @@ function Lane({
       onDragLeave={onDragLeave}
       onDrop={onDrop}
       aria-label={`${level.label} öncelik`}
-      className="flex min-h-48 flex-col overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-2)] transition-colors"
-      style={
-        drop !== null
-          ? { background: `color-mix(in srgb, ${level.color} 7%, var(--surface-2))` }
-          : undefined
-      }
+      className="flex min-h-48 flex-col overflow-hidden rounded-lg border-2 bg-[var(--surface-2)] transition-[background-color,box-shadow]"
+      style={{
+        // Coloured frame all around the lane in its priority colour.
+        borderColor: level.color,
+        ...(drop !== null
+          ? {
+              background: `color-mix(in srgb, ${level.color} 7%, var(--surface-2))`,
+              boxShadow: `0 0 0 3px color-mix(in srgb, ${level.color} 25%, transparent)`,
+            }
+          : null),
+      }}
     >
-      <span aria-hidden className="h-[3px] w-full" style={{ background: level.color }} />
       <header className="flex items-start justify-between px-3 pb-2 pt-2.5">
         <div>
           <h3 className="flex items-center gap-1.5 text-[13px] font-semibold">
@@ -887,7 +891,8 @@ function Lane({
           onAdd(draft, target);
           setDraft("");
         }}
-        className="mt-2 flex items-center gap-1 border-t border-[var(--border)] px-2 py-1.5"
+        className="mt-2 flex items-center gap-1 border-t px-2 py-1.5"
+        style={{ borderTopColor: `color-mix(in srgb, ${level.color} 35%, var(--border))` }}
       >
         <Icon name="plus" className="ml-1 h-3.5 w-3.5 text-[var(--muted)]" />
         <input
