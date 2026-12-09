@@ -1,15 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Google_Sans } from "next/font/google";
 import "./globals.css";
 
-// Google Sans — used across the whole app (UI, notes, A4 print output).
-// Variable font (wght 400–700); latin-ext covers Turkish characters.
-const googleSans = Google_Sans({
-  subsets: ["latin", "latin-ext"],
-  style: ["normal", "italic"],
-  variable: "--font-google-sans",
-  display: "swap",
-});
+// The app font is Arial (system font, no download); see --font-app in globals.css.
 
 export const metadata: Metadata = {
   title: "Memory Palace",
@@ -39,7 +31,7 @@ export default function RootLayout({
   return (
     <html
       lang="tr"
-      className={`${googleSans.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
       <body className="min-h-full flex flex-col font-sans">{children}</body>
     </html>

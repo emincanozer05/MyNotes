@@ -24,6 +24,9 @@
   --shadow-1: 0 1px 1px rgba(0, 0, 0, 0.03);
   --shadow-2: 0 6px 18px -10px rgba(0, 0, 0, 0.2);
   --radius: 8px;
+  /* App font: Arial everywhere (UI, notes, A4 print). Helvetica / Liberation
+     Sans / Arimo are metric-compatible stand-ins where Arial isn't installed. */
+  --font-app: Arial, "Helvetica Neue", Helvetica, "Liberation Sans", Arimo, sans-serif;
 }
 
 @theme inline {
@@ -33,7 +36,7 @@
   --radius-xl: 0.5rem;
   --radius-2xl: 0.625rem;
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-google-sans);
+  --font-sans: var(--font-app);
   --font-mono: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, monospace;
 }
 
@@ -509,7 +512,7 @@ select {
 .a4-sheet,
 .a4-sheet * {
   /* The printed sheet uses the same brand font as the screen UI. */
-  font-family: var(--font-google-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-app);
 }
 .a4-sheet {
   background: #fff;
@@ -525,7 +528,7 @@ select {
   body {
     background: #fff !important;
     /* Printing must not fall back to the browser's default font. */
-    font-family: var(--font-google-sans), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-app);
   }
   /* The app's scroll container would otherwise clip the printout to one
      screen — let the whole note flow across pages. */
