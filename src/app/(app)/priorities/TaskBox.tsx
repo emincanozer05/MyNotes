@@ -168,7 +168,16 @@ export function TaskBox({
         <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
           <Icon name="check" className="h-3.5 w-3.5" /> Görevler
         </span>
-        <span className="text-[11px] tabular-nums text-[var(--muted)]">{open.length} açık</span>
+        <span
+          className={`rounded-full px-1.5 py-px text-[11px] font-semibold tabular-nums ${
+            open.length > 0
+              ? "bg-[var(--accent-soft)] text-[var(--accent-text)]"
+              : "bg-[var(--surface-3)] text-[var(--muted)]"
+          }`}
+          title={`${open.length} açık görev`}
+        >
+          {open.length}
+        </span>
       </div>
 
       {setupError ? (
@@ -182,28 +191,28 @@ export function TaskBox({
               e.preventDefault();
               add();
             }}
-            className="flex items-center gap-1 border-b border-[var(--border)] px-2 py-1.5"
+            className="m-2 flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] px-2 transition-colors focus-within:border-[var(--border-strong)] focus-within:bg-[var(--surface)]"
           >
-            <Icon name="plus" className="ml-1 h-3.5 w-3.5 shrink-0 text-[var(--muted)]" />
+            <Icon name="plus" className="h-3.5 w-3.5 shrink-0 text-[var(--muted)]" />
             <input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder="Halletmen gereken bir iş yaz…"
               maxLength={300}
               aria-label="Yeni görev"
-              className="min-w-0 flex-1 bg-transparent px-1 py-1 text-[13px] outline-none placeholder:text-[var(--muted)]"
+              className="min-w-0 flex-1 bg-transparent py-1.5 text-[13px] outline-none placeholder:text-[var(--muted)]"
             />
           </form>
 
           <div className="max-h-[45vh] overflow-y-auto">
             {open.length === 0 ? (
-              <p className="px-3 py-4 text-center text-[12px] text-[var(--muted)]">
-                Bekleyen iş yok. Yukarıya yazıp Enter&apos;a bas.
+              <p className="px-3 pb-3 pt-1 text-[12px] text-[var(--muted)]">
+                Bekleyen iş yok — yazıp Enter&apos;a bas.
               </p>
             ) : (
               <ul
                 role="list"
-                className="p-1.5"
+                className="px-1.5 pb-1.5"
                 onDragOver={dragOver}
                 onDragLeave={(e) => {
                   if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropIndex(null);

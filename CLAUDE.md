@@ -212,6 +212,11 @@ Canlı veritabanında 0011, 0012 ve 0013 uygulanmıştır.
    sıralanır; tamamlananlar katlanır bölümde ("Temizle" hepsini siler). Bileşen
    `priorities/TaskBox.tsx` (durum `PriorityBoard`'da, kayıtlar aynı sıralı kuyruktan).
    Yedeklemeye dahil. Tablo yoksa kutu 0018 uyarısı gösterir, pano çalışmaya devam eder.
+   Yerleşim: öncelik şeritleri kap sorgusuyla (`@container`) dizilir (dar: 1, orta: 2,
+   geniş: 4 sütun); şerit nötr çerçeve + üstte öncelik renginde ince şerit, boşken tek satır
+   "Görev yok" (sürüklerken bırakma alanı). Kategori satırlarında ilerleme çubuğu yok (araç
+   ipucunda), düzen/sıra düğmeleri satır sonunun üzerine biner; tablette (md) Kategoriler ve
+   Görevler yan yana.
 
 Kimlik doğrulama: Site tek kullanıcılıdır; giriş/kayıt/şifre sıfırlama
 ekranları kaldırıldı. `src/proxy.ts`, geçerli oturum yoksa sunucu ortamındaki
