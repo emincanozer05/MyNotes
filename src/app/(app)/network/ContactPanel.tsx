@@ -3,6 +3,7 @@
 import { CloseIcon } from "@/components/CloseIcon";
 import { formatDate, initials, nameKey, type Contact } from "@/lib/network";
 import { LEVEL_COLORS } from "./NetworkGraph";
+import { flagUrl } from "@/lib/countryFlags";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -76,6 +77,7 @@ export function ContactPanel({
   const { personal: pe, contact: co, professional: pr, relationship: re, network_development: nd } =
     contact.profile;
   const location = [pe.city, pe.country].filter(Boolean).join(", ");
+  const flag = flagUrl(pe.country);
   const met = [re.met_on ? formatDate(re.met_on) : "", re.met_at].filter(Boolean).join(" · ");
   const ring = LEVEL_COLORS[re.relationship_level] ?? "var(--border-strong)";
 
@@ -93,15 +95,26 @@ export function ContactPanel({
   return (
     <aside className="animate-in flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-1)]">
       <div className="flex items-start gap-3 p-4">
-        <span
-          className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 bg-[var(--surface-2)] text-lg font-bold text-[var(--muted)]"
-          style={{ borderColor: ring }}
-        >
-          {pe.profile_photo ? (
+        <span className="relative shrink-0">
+          <span
+            className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-2 bg-[var(--surface-2)] text-lg font-bold text-[var(--muted)]"
+            style={{ borderColor: ring }}
+          >
+            {pe.profile_photo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={pe.profile_photo} alt="" className="h-full w-full object-cover" />
+            ) : (
+              initials(contact.full_name)
+            )}
+          </span>
+          {flag && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={pe.profile_photo} alt="" className="h-full w-full object-cover" />
-          ) : (
-            initials(contact.full_name)
+            <img
+              src={flag}
+              alt={pe.country}
+              title={pe.country}
+              className="absolute -right-0.5 -top-0.5 h-5 w-5 rounded-full border-2 border-[var(--surface)] object-cover"
+            />
           )}
         </span>
         <div className="min-w-0 flex-1">
