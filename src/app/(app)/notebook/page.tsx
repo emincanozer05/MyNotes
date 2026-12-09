@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { NOTEBOOK_MARKER, htmlToText } from "@/lib/notebook";
+import { NOTEBOOK_MARKER, htmlToText, parseNotebookStatus } from "@/lib/notebook";
 import { getNotebookCategories } from "./actions";
 import { NotebookBoard, type NotebookEntryCard } from "./NotebookBoard";
 
@@ -9,6 +9,8 @@ interface EntryRow {
   created_at: string;
   nb_category: string | null;
   cover: string | null;
+  authors: string[] | null;
+  status: string | null;
   notes: { title?: string; html?: string }[] | null;
 }
 
@@ -27,7 +29,7 @@ export default async function NotebookPage({
     supabase
       .from("sources")
       .select(
-        "id, title, created_at, nb_category:metadata->>nb_category, cover:metadata->>cover, notes:metadata->notes",
+        "id, title, created_at, authors, nb_category:metadata->>nb_category, cover:metadata->>cover, status:metadata->>nb_status, notes:metadata->notes",
       )
       .eq("kind", "other")
       .contains("metadata", { category: NOTEBOOK_MARKER })
@@ -47,6 +49,8 @@ export default async function NotebookPage({
       category: e.nb_category ?? categories[0]?.slug ?? "",
       createdAt: e.created_at,
       cover: e.cover?.startsWith("data:image/") ? e.cover : null,
+      authors: Array.isArray(e.authors) ? e.authors : [],
+      status: parseNotebookStatus(e.status),
       noteTitles: notes.map((n) => n.title ?? "").filter(Boolean),
       text,
     };

@@ -371,3 +371,29 @@ export async function setNotebookEntryCover(id: string, cover: string | null) {
   revalidatePath("/notebook");
   return { error: error?.message ?? null };
 }
+
+/** Sets a page's reading status (metadata.nb_status). */
+export async function setNotebookEntryStatus(id: string, status: string) {
+  const { supabase, user } = await requireUser();
+  if (!user) return { error: "Oturum bulunamadı." };
+  if (status !== "not_started" && status !== "reading" && status !== "done") {
+    return { error: "Geçersiz durum." };
+  }
+
+  const { data: existing } = await supabase
+    .from("sources")
+    .select("metadata")
+    .eq("id", id)
+    .eq("kind", "other")
+    .contains("metadata", { category: NOTEBOOK_MARKER })
+    .maybeSingle();
+  if (!existing) return { error: "Not bulunamadı." };
+
+  const metadata: Record<string, unknown> = {
+    ...((existing.metadata as Record<string, unknown> | null) ?? {}),
+    nb_status: status,
+  };
+  const { error } = await supabase.from("sources").update({ metadata }).eq("id", id);
+  revalidatePath("/notebook");
+  return { error: error?.message ?? null };
+}

@@ -169,6 +169,9 @@ Canlı veritabanında 0011, 0012 ve 0013 uygulanmıştır.
    `sources.metadata.cover`'da tutulur (`setNotebookEntryCover`).
    Tasarım sadeleştirildi: gradyan renkler kaldırıldı (düz `btn-gradient`, düz kategori
    sekmeleri ve kapak renkleri).
+   Liste 2 sütunlu kart ızgarası: görsel kutusu, başlık, yazar (`sources.authors`), önizleme,
+   okuma durumu (`metadata.nb_status`: Başlanmadı / Okunuyor / Tamamlandı, renkli sol kenar +
+   tıklanınca açılan `StatusPicker`, `setNotebookEntryStatus`); üstte durum filtresi (sayılarla).
 
 16. ✅ **Zotero benzeri sade tasarım:** nötr gri paneller + mavi vurgu (`globals.css`
    tokenları; bileşenlerdeki `amber-*` yardımcıları `@theme` ile maviye yönlendirilir),
