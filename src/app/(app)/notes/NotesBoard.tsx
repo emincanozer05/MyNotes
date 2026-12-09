@@ -11,6 +11,7 @@ import { CategoryIcon } from "@/components/CategoryIcon";
 import { AddCategoryButton } from "@/components/AddCategoryButton";
 import { PostitCard, type PostitData } from "./PostitCard";
 import { PageHeader } from "@/components/PageHeader";
+import { TagFilterMenu } from "@/components/TagFilterMenu";
 import { PassagePostitCard } from "./PassagePostitCard";
 import { NewPostitButton } from "./NewPostitButton";
 
@@ -203,53 +204,18 @@ export function NotesBoard({
           }}
           placeholder="Post-it'lerde ara…"
           aria-label="Post-it'lerde ara"
-          className="min-w-[200px] flex-1 border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm outline-none transition-colors focus:border-[var(--brand-1)] sm:max-w-sm"
+          className="h-9 min-w-[200px] flex-1 border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm outline-none transition-colors focus:border-[var(--brand-1)] sm:max-w-sm"
         />
         {allTags.length > 0 && (
-          <label className="flex items-center gap-2 text-xs font-semibold text-stone-500">
-            <span className="hidden sm:inline">Etiket:</span>
-            <span className="relative flex items-center">
-              {/* Colour dot of the active tag (native options can't show it) */}
-              <span
-                aria-hidden
-                className="pointer-events-none absolute left-3 h-2.5 w-2.5 rounded-full"
-                style={{
-                  background: tag
-                    ? (allTags.find((t) => t.name === tag)?.color ?? "#78716c")
-                    : "transparent",
-                  border: tag ? "none" : "1px solid var(--border-strong)",
-                }}
-              />
-              <select
-                value={tag}
-                onChange={(e) => switchTag(e.target.value)}
-                aria-label="Etikete göre filtrele"
-                className={`max-w-[14rem] border py-1.5 pl-7 pr-2 text-sm font-medium outline-none transition-colors focus:border-[var(--brand-1)] ${
-                  tag
-                    ? "border-[var(--brand-1)] bg-[var(--accent-soft)] text-[var(--accent-text)]"
-                    : "border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)]"
-                }`}
-              >
-                <option value="">Tüm etiketler ({allTags.length})</option>
-                {allTags.map((t) => (
-                  <option key={t.name} value={t.name}>
-                    {t.name} ({tagCounts.get(t.name) ?? 0})
-                  </option>
-                ))}
-              </select>
-            </span>
-            {tag && (
-              <button
-                type="button"
-                onClick={() => switchTag("")}
-                aria-label="Etiket filtresini temizle"
-                title="Filtreyi temizle"
-                className="flex h-6 w-6 items-center justify-center rounded-full text-base leading-none text-stone-400 transition-colors hover:bg-stone-500/10 hover:text-stone-600"
-              >
-                ×
-              </button>
-            )}
-          </label>
+          <TagFilterMenu
+            tags={allTags.map((t) => ({
+              name: t.name,
+              color: t.color,
+              count: tagCounts.get(t.name) ?? 0,
+            }))}
+            active={tag}
+            onChange={switchTag}
+          />
         )}
         <span className="ml-auto text-xs text-stone-500" aria-live="polite">
           {total} post-it
