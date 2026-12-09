@@ -13,6 +13,7 @@ const MODULES: { title: string; detail: string; href: string; icon: IconName }[]
   { title: "Not Defterim", detail: "Kategorilere ayrılmış kişisel notların", href: "/notebook", icon: "notebook" },
   { title: "Network Haritası", detail: "Kişisel ve profesyonel ağını interaktif grafikte yönet", href: "/network", icon: "network" },
   { title: "Kariyer Yol Haritası", detail: "Kariyer hedeflerin, gelişim alanların ve görevlerin", href: "/career", icon: "tree" },
+  { title: "Hedefler ve Öncelikler", detail: "Kategorilere ayrılmış görev ve hedeflerin, öncelik sırasıyla", href: "/priorities", icon: "target" },
 ];
 
 export default async function DashboardPage() {

@@ -72,7 +72,7 @@ export function CardDeleteButton({
 }
 
 /**
- * Expanded post-it: a plain centred panel over a dimmed backdrop, closed with
+ * Expanded post-it: a plain centred panel over a dimmed, softly blurred backdrop, closed with
  * Escape, the × button or a click outside; optional "Kaynağa git" below.
  */
 export function ExpandedPostit({
@@ -98,7 +98,7 @@ export function ExpandedPostit({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-black/45 p-4"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-black/40 p-4 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"

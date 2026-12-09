@@ -13,6 +13,8 @@ const TABLES = [
   "voice_notes",
   "contacts",
   "career_nodes",
+  "priority_categories",
+  "priority_items",
 ] as const;
 
 /**
