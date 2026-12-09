@@ -167,3 +167,42 @@ export function laneItems(
         a.created_at.localeCompare(b.created_at),
     );
 }
+
+// ------------------------------------------------------------ Görevler box
+
+/** A plain to-do ("halletmem gereken iş"), independent of categories and lanes. */
+export interface PriorityTask {
+  id: string;
+  title: string;
+  done: boolean;
+  /** Order in the open list. */
+  sort_order: number;
+  completed_at: string | null;
+  created_at: string;
+}
+
+export function normalizeTask(raw: Record<string, unknown>): PriorityTask | null {
+  if (!raw || !isUuid(raw.id)) return null;
+  const title = str(raw.title, 300).trim();
+  if (!title) return null;
+  const done = raw.done === true;
+  return {
+    id: raw.id,
+    title,
+    done,
+    sort_order: int(raw.sort_order),
+    completed_at: done && typeof raw.completed_at === "string" ? raw.completed_at : null,
+    created_at: typeof raw.created_at === "string" ? raw.created_at : new Date().toISOString(),
+  };
+}
+
+/** Open tasks in list order, then done ones (most recently finished first). */
+export function sortTasks(tasks: PriorityTask[]): { open: PriorityTask[]; done: PriorityTask[] } {
+  const open = tasks
+    .filter((t) => !t.done)
+    .sort((a, b) => a.sort_order - b.sort_order || a.created_at.localeCompare(b.created_at));
+  const done = tasks
+    .filter((t) => t.done)
+    .sort((a, b) => (b.completed_at ?? "").localeCompare(a.completed_at ?? ""));
+  return { open, done };
+}

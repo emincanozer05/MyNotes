@@ -15,6 +15,7 @@ const TABLES = [
   "career_nodes",
   "priority_categories",
   "priority_items",
+  "priority_tasks",
 ] as const;
 
 /**

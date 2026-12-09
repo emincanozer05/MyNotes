@@ -18,6 +18,7 @@ const IMPORT_ORDER: { table: string; conflict: string }[] = [
   { table: "career_nodes", conflict: "id" },
   { table: "priority_categories", conflict: "id" },
   { table: "priority_items", conflict: "id" },
+  { table: "priority_tasks", conflict: "id" },
 ];
 
 /** POST /api/backup/import — restores rows from an exported backup JSON. */

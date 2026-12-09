@@ -205,6 +205,13 @@ Canlı veritabanında 0011, 0012 ve 0013 uygulanmıştır.
    durum + sıralı iyimser Supabase yazımı `actions.ts`; `ItemDialog`, `CategoryDialog`).
    Yedeklemeye dahil. Tablo yoksa sayfa açıklayıcı uyarı gösterir.
    Açılan post-it'in arka planı `backdrop-blur-sm` ile hafif bulanıktır.
+   **Görevler** kutusu (sol panelde Kategoriler'in altında; kategori yokken boş durumun
+   altında): kategori/öncelikten bağımsız sade yapılacaklar listesi (`priority_tasks`, `0018`;
+   başlık, `done`, `sort_order`, `completed_at`). Yazıp Enter ile eklenir, onay kutusuyla
+   tamamlanır, başlığa tıklayınca satır içi düzenlenir (boşaltılırsa silinir), sürükleyerek
+   sıralanır; tamamlananlar katlanır bölümde ("Temizle" hepsini siler). Bileşen
+   `priorities/TaskBox.tsx` (durum `PriorityBoard`'da, kayıtlar aynı sıralı kuyruktan).
+   Yedeklemeye dahil. Tablo yoksa kutu 0018 uyarısı gösterir, pano çalışmaya devam eder.
 
 Kimlik doğrulama: Site tek kullanıcılıdır; giriş/kayıt/şifre sıfırlama
 ekranları kaldırıldı. `src/proxy.ts`, geçerli oturum yoksa sunucu ortamındaki
