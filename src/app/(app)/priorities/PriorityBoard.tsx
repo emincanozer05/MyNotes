@@ -938,7 +938,7 @@ function Lane({
           placeholder="Görev ekle…"
           maxLength={300}
           aria-label={`${level.label} önceliğe görev ekle`}
-          className="min-w-0 flex-1 bg-transparent px-1 py-1.5 text-[13px] outline-none placeholder:text-[var(--muted)]"
+          className="no-focus-ring min-w-0 flex-1 bg-transparent px-1 py-1.5 text-[13px] outline-none placeholder:text-[var(--muted)]"
         />
         {showCategory && (draft || catId !== defaultCategory) && (
           <select

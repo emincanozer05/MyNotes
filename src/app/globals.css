@@ -87,6 +87,12 @@ body {
   border-radius: 6px;
 }
 
+/* Inputs that sit inside a bordered field which shows focus itself
+   (focus-within): no second ring around the bare input. */
+.no-focus-ring:focus-visible {
+  outline: none;
+}
+
 ::selection {
   background: color-mix(in srgb, var(--brand-1) 28%, transparent);
 }
